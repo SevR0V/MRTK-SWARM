@@ -60,15 +60,15 @@ class ControlSystemServer(asyncio.Protocol):
         self.timer = timer
         self.thrusters = thrusters
         self.hiwonder_reader = hiwonder_reader
-        self.id = None
-        self.position = [None, None]
-        self.yaw = None
-        self.next_point_position = [None, None]
-        self.target_position = [None]
+        self.id = 0
+        self.position = [0, 0]
+        self.yaw = 0
+        self.next_point_position = [0, 0]
+        self.target_position = [0, 0]
         self.work_mode = WorkMode.WAITING
         self.ground_ip = None
         self.ground_port = None
-        self.eulers = [None, None, None]
+        self.eulers = [0, 0, 0]
         self.remote_adress = None
         self.forward_pid = PID(kp=2.0, ki=0.1, kd=2.0, integral_limit=1.0)
         self.transport = None        
@@ -82,7 +82,7 @@ class ControlSystemServer(asyncio.Protocol):
                                  'target_y': None, 'next_x': None, 'next_y': None}
         
         self.timer.subscribe(self.control_system_tick)
-        self.timer.start
+        self.timer.start()
     
     def connection_made(self, transport):        
         self.transport = transport
@@ -90,13 +90,18 @@ class ControlSystemServer(asyncio.Protocol):
     def datagram_received(self, data, address):
         packet = data
         # Someone polls telemetry
-        if len(packet) == 2:
+        packet_len = len(packet)
+        print(packet_len)
+        if packet_len == 2:
             if unpack_poll_telemetry_packet(packet):
                 self.send_telemetry(address)
         # Control from ground
-        if len(packet) == 36:
+        if packet_len == 36:
             # Upack packet
             control_packet = unpack_ground_to_usv(packet)
+            print(control_packet)
+            # print('Control packet:')
+            # print(control_packet)
             if packet is None:
                 return
             self.remote_adress = address
@@ -133,7 +138,7 @@ class ControlSystemServer(asyncio.Protocol):
                 self.target_position = [control_packet[UDP_GROUND_TO_USV.TARGET_X],
                                         control_packet[UDP_GROUND_TO_USV.TARGET_Y]]
         ## Get telemetry from other agent
-        if len(packet) == 40:
+        if packet_len == 40:
             data = unpack_usv_telemetry_packet(packet)
             if data is None:
                 return
@@ -174,10 +179,14 @@ class ControlSystemServer(asyncio.Protocol):
         for i in range(3, len(telem_list)):
             telemetry.append(telem_list[i])
         packet = pack_usv_telemetry_packet(telemetry)
-        self.transport.sendto(packet, adress)
+        if packet is not None:
+            if self.transport is not None:
+                if adress is not None:
+                    self.transport.sendto(packet, adress)
         
     def control_system_tick(self):
         self.eulers = self.hiwonder_reader.getIMUAngles()
+        # print(self.eulers)
         
         if (self.work_mode == WorkMode.MANUAL_MOVE_TO_POINT or 
             self.work_mode == WorkMode.SWARM):
@@ -197,6 +206,7 @@ class ControlSystemServer(asyncio.Protocol):
         self.thrusters.set_thrust_all(thrust)
         
         self.send_telemetry(self.remote_adress)
+        # print(self.telemetry)
     
-    def shutdown():
+    def shutdown(self):
         print("Control system server stopped")

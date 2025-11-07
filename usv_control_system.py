@@ -57,7 +57,7 @@ class ControlSystem:
 
         TL = self.axesInputs[Axes.FORWARD] - self.axesInputs[Axes.YAW]/2 + self.__PIDValues[Axes.YAW]
         TR = self.axesInputs[Axes.FORWARD] + self.axesInputs[Axes.YAW]/2 - self.__PIDValues[Axes.YAW]
-        print(self.__PIDValues[Axes.YAW])
+        # print(self.__PIDValues[Axes.YAW])
         SR = self.axesInputs[Axes.YAW]
 
         self.__thrustersOutputsSetpoints[self.__thrustersOrder.index(ThrustersNames.T_LEFT)] = constrain(TL, -100, 100)

@@ -164,4 +164,4 @@ if __name__ == '__main__':
             for i in range(3):
                 angles[i] = imuOtput[i+6]
             #print("acc:%10.3f %10.3f %10.3f gyro:%10.3f %10.3f %10.3f angle:%10.3f %10.3f %10.3f" % imuOtput)
-            print(["%.2f" % elem for elem in angles], sep ='; ')
+            # print(["%.2f" % elem for elem in angles], sep ='; ')

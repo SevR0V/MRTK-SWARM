@@ -44,7 +44,7 @@ class Thrusters:
         min_pulse, max_pulse = self.min_max_pulse
         thrust = constrain(value, -100, 100) * self.direction_mask[idx]
         pulse_width = map_value(thrust, -100, 100, min_pulse, max_pulse)
-        print(pulse_width)
+        # print(pulse_width)
         self.pi.set_servo_pulsewidth(pin, pulse_width)
 
     def off(self):
